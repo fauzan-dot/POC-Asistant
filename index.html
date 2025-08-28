@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POC Assistant - Panduan Pupuk Organik Cair</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f0fdf4; 
+            color: #1e293b; 
+            margin: 0; 
+            padding: 0; 
+        } 
+        header { 
+            background: #047857; 
+            color: white; 
+            padding: 1rem; 
+            text-align: center; 
+        } 
+        h1 { 
+            margin: 0; 
+        } 
+        main { 
+            max-width: 800px; 
+            margin: auto; 
+            padding: 1rem; 
+        } 
+        .card { 
+            background: white; 
+            border-radius: 1rem; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+            padding: 1rem; 
+            margin-bottom: 1rem; 
+        } 
+        label { 
+            font-weight: bold; 
+            display: block; 
+            margin-top: 0.5rem; 
+        } 
+        .form-control {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            border: 1px solid #94a3b8;
+            border-radius: 0.5rem;
+            box-sizing: border-box; /* Penting agar padding dan border tidak menambah lebar */
+        }
+        button { 
+            background: #047857; 
+            color: white; 
+            border: none; 
+            padding: 0.5rem 1rem; 
+            border-radius: 0.5rem; 
+            cursor: pointer; 
+            margin-top: 1rem;
+        } 
+        button:hover { 
+            background: #065f46; 
+        } 
+        ul { 
+            padding-left: 1.25rem; 
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌱 POC Assistant - Indonesia</h1>
+        <p>Panduan membuat pupuk organik cair</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Pengaturan Resep</h2>
+            <label for="target">Tujuan POC</label>
+            <select id="target" class="form-control">
+                <option value="umum">Umum (Seimbang)</option>
+                <option value="daun">Pertumbuhan Daun</option>
+                <option value="bunga">Pembungaan</option>
+                <option value="buah">Pembuahan</option>
+                <option value="mikroba">Perbaikan Tanah</option>
+            </select>
+            <label for="volume">Volume Batch (liter)</label> 
+            <input type="number" id="volume" class="form-control" value="10" min="1"> 
+            <label for="aplikasi">Jenis Aplikasi</label> 
+            <select id="aplikasi" class="form-control"> 
+                <option value="foliar">Semprot Daun</option> 
+                <option value="tanah">Siraman Tanah</option> 
+            </select> 
+            <button onclick="generateResep()">Buat Resep</button> 
+        </div>
+
+        <div class="card"> 
+            <h2>Bahan & Takaran</h2> 
+            <ul id="ingredients"></ul> 
+            <p id="totalPrice" style="font-weight: bold; margin-top: 1rem;"></p>
+        </div> 
+
+        <div class="card"> 
+            <h2>Langkah Pembuatan</h2> 
+            <ol> 
+                <li>Cacah bahan organik agar mudah terurai.</li> 
+                <li>Masukkan bahan ke wadah plastik bertutup (jangan logam).</li> 
+                <li>Larutkan gula merah/molase dalam air, tambahkan EM4/ragi tape.</li> 
+                <li>Tuang larutan ke wadah dan tambahkan air hingga sesuai volume.</li> 
+                <li>Tutup rapat, beri lubang kecil agar gas keluar.</li> 
+                <li>Fermentasi 2–3 minggu, aduk tiap 2–3 hari.</li> 
+                <li>Saring dan simpan cairan dalam botol gelap.</li> 
+            </ol> 
+        </div>
+
+        <div class="card">
+            <h2>Kandungan Nutrisi</h2>
+            <p id="nutritionInfo"></p>
+        </div>
+    </main>
+
+    <script>
+        const RECIPES = {
+            umum: {
+                name: "POC Umum",
+                ingredients: [
+                    { name: "Sisa sayur & buah", qty: 3, unit: "kg", price: 0 },
+                    { name: "Kotoran ternak", qty: 1, unit: "kg", price: 0 },
+                    { name: "Gula merah/molase", qty: 200, unit: "g", price: 15000 / 1000 },
+                    { name: "EM4 / ragi tape", qty: 50, unit: "ml", price: 25000 / 1000 },
+                ],
+                nutrition: "Unsur hara makro (N, P, K) dan mikro seimbang. Cocok untuk semua fase pertumbuhan tanaman."
+            },
+            daun: {
+                name: "POC Daun",
+                ingredients: [
+                    { name: "Daun hijau cincang", qty: 4, unit: "kg", price: 0 },
+                    { name: "Urin ternak", qty: 1, unit: "L", price: 0 },
+                    { name: "Gula merah/molase", qty: 250, unit: "g", price: 15000 / 1000 },
+                    { name: "EM4 / ragi tape", qty: 50, unit: "ml", price: 25000 / 1000 },
+                ],
+                nutrition: "Tinggi nitrogen (N) untuk merangsang pertumbuhan daun dan batang. Sangat baik untuk sayuran daun."
+            },
+            bunga: {
+                name: "POC Bunga",
+                ingredients: [
+                    { name: "Air cucian beras", qty: 6, unit: "L", price: 0 },
+                    { name: "Kulit/bonggol pisang", qty: 2, unit: "kg", price: 0 },
+                    { name: "Gula merah/molase", qty: 200, unit: "g", price: 15000 / 1000 },
+                    { name: "EM4 / ragi tape", qty: 50, unit: "ml", price: 25000 / 1000 },
+                ],
+                nutrition: "Kaya fosfor (P) dan kalium (K) untuk mendorong pembentukan bunga. Cocok untuk tanaman hias dan buah-buahan."
+            },
+            buah: {
+                name: "POC Buah",
+                ingredients: [
+                    { name: "Kulit buah campur", qty: 3, unit: "kg", price: 0 },
+                    { name: "Batang pisang cincang", qty: 2, unit: "kg", price: 0 },
+                    { name: "Air kelapa", qty: 3, unit: "L", price: 0 },
+                    { name: "Gula merah/molase", qty: 250, unit: "g", price: 15000 / 1000 },
+                ],
+                nutrition: "Kandungan kalium (K) tinggi untuk mempercepat pematangan dan meningkatkan kualitas buah. Mencegah buah busuk."
+            },
+            mikroba: {
+                name: "POC Perbaikan Tanah",
+                ingredients: [
+                    { name: "Air kelapa", qty: 2, unit: "L", price: 0 },
+                    { name: "Dedak/katul", qty: 1.5, unit: "kg", price: 0 },
+                    { name: "Gula merah/molase", qty: 250, unit: "g", price: 15000 / 1000 },
+                    { name: "EM4", qty: 100, unit: "ml", price: 25000 / 1000 },
+                ],
+                nutrition: "Fokus pada mikroorganisme dan enzim yang membantu memperbaiki struktur tanah dan meningkatkan penyerapan nutrisi."
+            },
+        };
+
+        function generateResep() {
+            const target = document.getElementById("target").value;
+            const volume = parseFloat(document.getElementById("volume").value);
+            const base = 10;
+            const scale = volume / base;
+            const recipe = RECIPES[target];
+            const list = document.getElementById("ingredients");
+            const totalPriceElement = document.getElementById("totalPrice");
+            const nutritionElement = document.getElementById("nutritionInfo");
+            let totalCost = 0;
+
+            list.innerHTML = "";
+            totalPriceElement.textContent = "";
+            nutritionElement.textContent = "";
+
+            if (recipe) {
+                recipe.ingredients.forEach(ing => {
+                    const li = document.createElement("li");
+                    const scaledQty = ing.qty * scale;
+                    const itemCost = ing.price * scaledQty;
+                    totalCost += itemCost;
+
+                    li.textContent = `${ing.name}: ${scaledQty.toFixed(1)} ${ing.unit}`;
+                    list.appendChild(li);
+                });
+                
+                totalPriceElement.textContent = `Perkiraan Total Biaya: Rp${Math.round(totalCost).toLocaleString('id-ID')}`;
+                nutritionElement.textContent = recipe.nutrition;
+            } else {
+                list.innerHTML = "<li>Resep tidak ditemukan.</li>";
+            }
+        }
+    </script>
+</body>
+</html>
